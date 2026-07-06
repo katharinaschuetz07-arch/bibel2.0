@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bibelphilosophie v1.3.3</title>
+    <style>
+        :root {
+            --bible-gold: #D4AF37;
+            --bible-dark: #121212;
+            --bible-burgundy: #4A1521;
+            --btn-height: 40px;
+        }
+
+        body {
+            background: #000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            font-family: 'Georgia', serif;
+            color: #fff;
+            padding: 10px;
+            box-sizing: border-box;
+        }
+
+        .app-container {
+            width: 95%;
+            max-width: 420px;
+            min-height: 90vh;
+            background: radial-gradient(circle at center, var(--bible-burgundy) 0%, #000 100%);
+            border: 4px solid var(--bible-gold);
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.9), 0 0 20px rgba(212, 175, 55, 0.2);
+            border-radius: 40px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 20px 10px;
+            box-sizing: border-box;
+        }
+
+        header {
+            text-align: center;
+        }
+
+        header h1 { 
+            color: var(--bible-gold); 
+            margin: 0; 
+            font-size: 1.6em; 
+            letter-spacing: 1px;
+            font-weight: normal;
+        }
+        .version-info { 
+            color: var(--bible-gold); 
+            font-size: 0.7em; 
+            opacity: 0.6; 
+            margin-top: 4px;
+        }
+
+        .menu-grid-top {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            padding: 10px 10px 5px 10px;
+        }
+
+        .menu-grid-bottom {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            padding: 5px 10px 10px 10px;
+        }
+
+        .philosophie-container {
+            padding: 0 10px 10px 10px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .bible-btn {
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--bible-gold);
+            border: 1px solid rgba(212, 175, 55, 0.5);
+            height: var(--btn-height);
+            font-size: 0.75em;
+            font-family: 'Georgia', serif;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .bible-btn:active, .bible-btn.active { 
+            background: var(--bible-gold); 
+            color: #000; 
+        }
+
+        .philosophie-btn {
+            width: 100%;
+            background: linear-gradient(145deg, var(--bible-burgundy), #220005);
+            color: #fff;
+            border: 2px solid var(--bible-gold);
+            height: 45px;
+            font-size: 0.85em;
+            font-family: 'Georgia', serif;
+            font-weight: bold;
+            border-radius: 12px;
+            cursor: pointer;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+        }
+
+        .philosophie-btn:active, .philosophie-btn.active {
+            background: var(--bible-gold);
+            color: #000;
+        }
+
+        .flashcard {
+            width: 90%;
+            max-width: 360px;
+            height: 250px;
+            background: linear-gradient(145deg, #1a080c, #000);
+            border: 1px solid var(--bible-gold);
+            border-radius: 20px;
+            margin: 10px auto;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 15px;
+            cursor: pointer;
+            position: relative;
+            box-sizing: border-box;
+            overflow-y: auto;
+            box-shadow: inset 0 0 15px rgba(212, 175, 55, 0.1);
+        }
+
+        #phrase-fr { 
+            font-size: 1.05em; 
+            color: var(--bible-gold); 
+            font-weight: bold; 
+            margin-bottom: 6px; 
+        }
+        #phrase-de { 
+            font-size: 0.85em; 
+            color: #fff; 
+            opacity: 0.9; 
+            line-height: 1.4; 
+            font-style: italic;
+        }
+
+        .card-counter-inside {
+            position: absolute;
+            bottom: 6px;
+            right: 15px;
+            color: var(--bible-gold);
+            font-size: 0.65em;
+            font-weight: bold;
+            opacity: 0.8;
+        }
+
+        .wiki-integration { 
+            text-align: center; 
+            margin: 4px auto; 
+            font-size: 0.75em; 
+        }
+        .wiki-link { 
+            color: var(--bible-gold); 
+            text-decoration: none; 
+            opacity: 0.8; 
+            font-weight: bold;
+        }
+
+        .controls { 
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            padding: 5px 25px;
+        }
+
+        .ctrl-btn {
+            background: #000;
+            color: var(--bible-gold);
+            border: 1px solid var(--bible-gold);
+            height: var(--btn-height);
+            border-radius: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 0.8em;
+            font-family: 'Georgia', serif;
+        }
+
+        .play-btn { 
+            background: var(--bible-gold); 
+            color: #000; 
+        }
+
+        .outer-footer {
+            margin: 15px 0 5px 0;
+            width: 100%;
+            max-width: 420px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            padding: 0 20px;
+            box-sizing: border-box;
+            font-size: 0.75em;
+        }
+
+        .footer-links {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .copyright-line {
+            color: #fff;
+            opacity: 0.5;
+            letter-spacing: 0.5px;
+        }
+
+        .legal-link {
+            color: #fff;
+            text-decoration: underline;
+            cursor: pointer;
+            opacity: 0.7;
+            transition: opacity 0.2s;
+        }
+
+        .legal-link:hover {
+            opacity: 1;
+        }
+
+        .legal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #000000;
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .legal-content {
+            background-color: #000000;
+            color: #ffffff;
+            font-family: 'Georgia', serif;
+            max-width: 500px;
+            width: 100%;
+            max-height: 85vh;
+            overflow-y: auto;
+            padding: 25px;
+            border: 2px solid var(--bible-gold);
+            border-radius: 20px;
+            box-sizing: border-box;
+        }
+
+        .legal-content h2 {
+            color: var(--bible-gold);
+            font-size: 1.4em;
+            margin-top: 0;
+            margin-bottom: 15px;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.3);
+            padding-bottom: 8px;
+        }
+
+        .legal-content h3 {
+            color: var(--bible-gold);
+            font-size: 1em;
+            margin-top: 15px;
+            margin-bottom: 5px;
+        }
+
+        .legal-content p {
+            font-size: 0.85em;
+            line-height: 1.5;
+            margin-bottom: 10px;
+            opacity: 0.9;
+        }
+
+        .close-btn {
+            background: var(--bible-gold);
+            color: #000000;
+            border: none;
+            padding: 10px 20px;
+            font-weight: bold;
+            font-family: 'Georgia', serif;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 20px;
+            display: block;
+            width: 100%;
+            text-align: center;
+            text-transform: uppercase;
+            font-size: 0.85em;
+        }
+
+        .close-btn:hover {
+            background: #fff;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <header>
+        <h1>Bibelphilosophie</h1>
+        <div class="version-info">Version 2.9.7</div>
+    </header>
+
+    <!-- Obere Reihe -->
+    <div class="menu-grid-top">
+        <button class="bible-btn" id="btn-korinther" onclick="setCategory('korinther')">Korinther</button>
+        <button class="bible-btn" id="btn-matthaeus" onclick="setCategory('matthaeus')">Matthäus</button>
+        <button class="bible-btn" id="btn-offenbarung" onclick="setCategory('offenbarung')">Offenbarung</button>
+        <button class="bible-btn" id="btn-psalme" onclick="setCategory('psalme')">Psalmen</button>
+        <button class="bible-btn" id="btn-roemer" onclick="setCategory('roemer')">Römer</button>
+        <button class="bible-btn" id="btn-epheser" onclick="setCategory('epheser')">Epheser</button>
+    </div>
+
+    <!-- Die Haupt-Lernkarte -->
+    <div class="flashcard" onclick="nextCard()">
+        <div id="phrase-fr">Wähle eine Kategorie</div>
+        <div id="phrase-de">Tippe auf ein Buch oder unten auf den großen Philosophie-Button. Der Text wird auf deinem Motorola automatisch vorlesen.</div>
+        <div class="card-counter-inside" id="counter">0 / 0</div>
+    </div>
+
+    <!-- Untere Reihe -->
+    <div class="menu-grid-bottom">
+        <button class="bible-btn" id="btn-lukas" onclick="setCategory('lukas')">Lukas</button>
+        <button class="bible-btn" id="btn-johannes" onclick="setCategory('johannes')">Johannes</button>
+        <button class="bible-btn" id="btn-apostel" onclick="setCategory('apostel')">Apostelg.</button>
+    </div>
+
+    <!-- Der finale Gesamt-Philosophie-Button ohne "Querbeet" -->
+    <div class="philosophie-container">
+        <button class="philosophie-btn" id="btn-philosophie" onclick="setCategory('philosophie')">📜 Philosophie der Bibel</button>
+    </div>
+
+    <div class="wiki-integration">
+        <a id="wiki-target" class="wiki-link" href="https://de.wikipedia.org/wiki/Bibel" target="_blank">🌐 Wikipedia Kapitel-Kontext</a>
+    </div>
+
+    <div class="controls">
+        <button class="ctrl-btn" onclick="prevCard()">Zurück</button>
+        <button class="ctrl-btn play-btn" onclick="speak()">Audio</button>
+        <button class="ctrl-btn" onclick="nextCard()">Vor</button>
+    </div>
+</div>
+
+<!-- Zweizeiliger, zentrierter rechtlicher Footer -->
+<div class="outer-footer">
+    <div class="footer-links">
+        <span class="legal-link" onclick="openOverlay('impressum-overlay')">Impressum</span>
+        <span class="legal-link" onclick="openOverlay('datenschutz-overlay')">Datenschutz</span>
+    </div>
+    <div class="copyright-line">© 2026 Potsdam</div>
+</div>
+
+<!-- IMPRESSUM OVERLAY -->
+<div id="impressum-overlay" class="legal-overlay">
+    <div class="legal-content">
+        <h2>Impressum</h2>
+        <p><strong>Angaben gemäß § 5 TMG:</strong></p>
+        <p>Katharina<br>Entwicklerstudio für digitale Lernanwendungen<br>Potsdam, Germany</p>
+        
+        <h3>Haftungsausschluss</h3>
+        <p>Diese Applikation ist ein rein privates, nicht-kommerzielles Bildungsprojekt. Sie dient ausschließlich der persönlichen Wissensvermittlung und Beschäftigung mit biblischen und philosophischen Texten.</p>
+        
+        <button class="close-btn" onclick="closeOverlay('impressum-overlay')">Schließen</button>
+    </div>
+</div>
+
+<!-- DATENSCHUTZ OVERLAY -->
+<div id="datenschutz-overlay" class="legal-overlay">
+    <div class="legal-content">
+        <h2>Datenschutzerklärung</h2>
+        <h3>1. Keine Datenerfassung (Tracking &amp; Cookies)</h3>
+        <p>Der Schutz Ihrer Privatsphäre ist absolut. Diese LernApp sammelt zu keinem Zeitpunkt personenbezogene Daten. Es werden keine Cookies gesetzt, keine Tracking-Mechanismen verwendet und es findet keinerlei Auswertung des Nutzerverhaltens statt.</p>
+        
+        <h3>2. Lokaler Betrieb</h3>
+        <p>Die App läuft vollständig autark in Ihrem lokalen Webbrowser. Es werden keine Daten an externe Server übertragen oder dort protokolliert.</p>
+        
+        <h3>3. Inhalte und KI-Unterstützung</h3>
+        <p>Die in dieser App bereitgestellten Querverweise und thematischen Brücken zu weiterführenden Wikipedia-Artikeln wurden mit Unterstützung einer künstlichen Intelligenz (KI) strukturiert und ausgearbeitet, um eine präzise Verknüpfung der Kontexte zu gewährleisten.</p>
+        
+        <button class="close-btn" onclick="closeOverlay('datenschutz-overlay')">Schließen</button>
+    </div>
+</div>
+
+<script>
+    const data = {
+        welcome: [
+            {fr: "Willkommen", de: "Wähle eine Kategorie aus. Die App liest die Verse automatisch vor.", wiki: "Bibel"}
+        ],
+        korinther: [
+            {fr: "1. Korinther 1,28", de: "Das Niedrige vor der Welt und das Verachtete hat Gott erwählt, damit er zunichte mache, was etwas ist, auf das sich kein Fleisch vor Gott rühme.", wiki: "1._Brief_des_Paulus_an_die_Korinther"},
+            {fr: "1. Korinther 3,13", de: "Eines jeden Werk wird offenbar werden; der Tag wird es ans Licht bringen. Denn mit Feuer wird es offenbart, und das Feuer wird prüfen, wie es beschaffen ist.", wiki: "1._Brief_des_Paulus_an_die_Korinther"},
+            {fr: "1. Korinther 6,9", de: "Wisst ihr nicht, dass Ungerechte das Reich Gottes nicht erben werden? Täuscht euch nicht! Weder Unzüchtige noch Götzendiener werden das Reich Gottes erben.", wiki: "1._Brief_des_Paulus_an_die_Korinther"},
+            {fr: "1. Korinther 10,12", de: "Darum, wer meint zu stehen, der sehe zu, dass er nicht falle.", wiki: "1._Brief_des_Paulus_an_die_Korinther"},
+            {fr: "1. Korinther 15,2", de: "Durch das Evangelium werdet ihr auch gerettet, wenn ihr an dem Wort festhaltet, das ich euch verkündet habe.", wiki: "1._Brief_des_Paulus_an_die_Korinther"},
+            {fr: "2. Korinther 4,16", de: "Darum werden wir nicht müde; sondern wenn auch unser äußerer Mensch verfällt, so wird doch der innere von Tag zu Tag erneuert.", wiki: "2._Brief_des_Paulus_an_die_Korinther"},
+            {fr: "2. Korinther 7,1", de: "Weil wir nun diese Verheißungen haben, so wollen wir uns reinigen von aller Befleckung des Fleisches und des Geistes.", wiki: "2._Brief_des_Paulus_an_die_Korinther"},
+            {fr: "2. Korinther 12,9", de: "Er hat zu mir gesagt: Lass dir an meiner Gnade genügen; denn meine Kraft vollendet sich in der Schwachheit.", wiki: "2._Brief_des_Paulus_an_die_Korinther"},
+            {fr: "2. Korinther 13,5", de: "Prüft euch selbst, ob ihr im Glauben seid; untersucht euch selbst! Oder erkennt ihr euch selbst nicht, dass Jesus Christus in euch ist?", wiki: "2._Brief_des_Paulus_an_die_Korinther"},
+            {fr: "2. Korinther 2,15", de: "Denn wir sind für Gott ein Wohlgeruch Christi unter denen, die gerettet werden, und unter denen, die verlorengehen.", wiki: "2._Brief_des_Paulus_an_die_Korinther"},
+            {fr: "1. Korinther 1,18", de: "Denn das Wort vom Kreuz ist eine Torheit denen, die verlorengehen; uns aber, die wir gerettet werden, ist es Gottes Kraft.", wiki: "1._Brief_des_Paulus_an_die_Korinther"},
+            {fr: "1. Korinther 9,24", de: "Wisst ihr nicht, dass die, welche in der Rennbahn laufen, zwar alle laufen, aber einer den Preis empfängt? Lauft so, dass ihr ihn erlangt!", wiki: "1._Brief_des_Paulus_an_die_Korinther"},
+            {fr: "1. Korinther 15,58", de: "Darum, meine geliebten Brüder, seid fest, unerschütterlich, nehmt immer reichlich teil am Werk des Herrn, da ihr wisst, dass eure Arbeit im Herrn nicht vergeblich ist.", wiki: "1._Brief_des_Paulus_an_die_Korinther"},
+            {fr: "2. Korinther 3,5", de: "Nicht dass wir von uns selbst aus tüchtig wären, etwas als von uns selbst zu erdenken, sondern unsere Tüchtigkeit ist von Gott.", wiki: "2._Brief_des_Paulus_an_die_Korinther"},
+            {fr: "1. Korinther 2,14", de: "Der natürliche Mensch aber nimmt nicht an, was vom Geist Gottes ist; denn es ist ihm eine Torheit, und er kann es nicht erkennen.", wiki: "1._Brief_des_Paulus_an_die_Korinther"},
+            {fr: "1. Korinther 4,5", de: "Richtet darum nichts vor der Zeit, bis der Herr kommt, der auch das im Finstern Verborgene ans Licht bringen wird.", wiki: "1._Brief_des_Paulus_an_die_Korinther"},
+            {fr: "1. Korinther 13,4", de: "Die Liebe ist langmütig, die Liebe ist gütig; sie neidet nicht, die Liebe tut nicht groß, sie bläht sich nicht auf.", wiki: "1._Brief_des_Paulus_an_die_Korinther"},
+            {fr: "2. Korinther 5,17", de: "Darum: Ist jemand in Christus, so ist er eine neue Kreatur; das Alte ist vergangen, siehe, Neues ist geworden.", wiki: "2._Brief_des_Paulus_an_die_Korinther"},
+            {fr: "1. Korinther 10,13", de: "Gott aber ist treu, der nicht zulassen wird, dass ihr über euer Vermögen versucht werdet, sondern er wird mit der Versuchung auch den Ausgang schaffen.", wiki: "1._Brief_des_Paulus_an_die_Korinther"},
+            {fr: "2. Korinther 6,2", de: "Siehe, jetzt ist die wohlangenehme Zeit, siehe, jetzt ist der Tag des Heils und der Rettung.", wiki: "2._Brief_des_Paulus_an_die_Korinther"},
+            {fr: "1. Korinther 11,32", de: "Wenn wir aber vom Herrn gerichtet werden, so werden wir gezüchtigt, damit wir nicht mit der Welt verdammt werden.", wiki: "1._Brief_des_Paulus_an_die_Korinther"},
+            {fr: "1. Korinther 15,22", de: "Denn gleichwie in Adam alle sterben, so werden auch in Christus alle lebendig gemacht werden.", wiki: "1._Brief_des_Paulus_an_die_Korinther"},
+            {fr: "2. Korinther 1,9", de: "Wir selbst aber hatten das Urteil des Todes in uns selbst, damit wir nicht auf uns selbst vertrauten, sondern auf Gott, der die Toten auferweckt.", wiki: "2._Brief_des_Paulus_an_die_Korinther"},
+            {fr: "2. Korinther 10,17", de: "Wer sich aber rühmt, der rühme sich des Herrn.", wiki: "2._Brief_des_Paulus_an_die_Korinther"},
+            {fr: "1. Korinther 16,13", de: "Wachet, steht fest im Glauben, seid mutig, seid stark!", wiki: "1._Brief_des_Paulus_an_die_Korinther"}
+        ],
+        matthaeus: [
+            {fr: "Matthäus 5,3", de: "Glückselig sind die Geistlich-Armen; denn ihrer ist das Reich der Himmel.", wiki: "Evangelium_nach_Matth%C3%A4us"},
+            {fr: "Matthäus 7,13", de: "Geht ein durch die enge Pforte! Denn die Pforte ist weit und der Weg ist breit, der ins Verderben führt, und viele sind es, die durch sie hineingehen.", wiki: "Evangelium_nach_Matth%C3%A4us"},
+            {fr: "Matthäus 7,14", de: "Wie eng ist die Pforte und wie schmal der Weg, der zum Leben führt, und wenige sind es, die ihn finden!", wiki: "Evangelium_nach_Matth%C3%A4us"},
+            {fr: "Matthäus 10,22", de: "Und ihr werdet von allen gehasst werden um meines Namens willen. Wer aber ausharrt bis ans Ende, der wird gerettet werden.", wiki: "Evangelium_nach_Matth%C3%A4us"},
+            {fr: "Matthäus 11,29", de: "Nehmt auf euch mein Joch und lernt von mir; denn ich bin sanftmütig und von Herzen demütig; so werdet ihr Ruhe finden für eure Seelen.", wiki: "Evangelium_nach_Matth%C3%A4us"},
+            {fr: "Matthäus 18,4", de: "Wer nun sich selbst erniedrigt wie dieses Kind, der ist der Größte im Reich der Himmel.", wiki: "Evangelium_nach_Matth%C3%A4us"},
+            {fr: "Matthäus 23,12", de: "Wer sich aber selbst erhöht, der wird erniedrigt werden; und wer sich selbst erniedrigt, der wird erhöht werden.", wiki: "Evangelium_nach_Matth%C3%A4us"},
+            {fr: "Matthäus 24,13", de: "Wer aber ausharrt bis ans Ende, der wird gerettet werden.", wiki: "Evangelium_nach_Matth%C3%A4us"},
+            {fr: "Matthäus 3,11", de: "Ich taufe euch mit Wasser zur Buße; der aber nach mir kommt, wird euch mit Geist und Feuer taufen und läutern.", wiki: "Evangelium_nach_Matth%C3%A4us"},
+            {fr: "Matthäus 7,21", de: "Nicht jeder, der zu mir sagt: Herr, Herr! wird in das Reich der Himmel eingehen, sondern wer den Willen meines Vaters im Himmel tut.", wiki: "Evangelium_nach_Matth%C3%A4us"},
+            {fr: "Matthäus 5,5", de: "Glückselig die Sanftmütigen, denn sie werden das Land erben.", wiki: "Evangelium_nach_Matth%C3%A4us"},
+            {fr: "Matthäus 5,8", de: "Glückselig, die reinen Herzens sind, denn sie werden Gott schauen.", wiki: "Evangelium_nach_Matth%C3%A4us"},
+            {fr: "Matthäus 6,14", de: "Denn wenn ihr den Menschen ihre Verfehlungen vergebt, so wird euer himmlischer Vater euch auch vergeben.", wiki: "Evangelium_nach_Matth%C3%A4us"},
+            {fr: "Matthäus 6,33", de: "Trachtet aber zuerst nach dem Reich Gottes und nach seiner Gerechtigkeit, und dies alles wird euch hinzugefügt werden.", wiki: "Evangelium_nach_Matth%C3%A4us"},
+            {fr: "Matthäus 10,28", de: "Und fürchtet euch nicht vor denen, die den Leib töten, die Seele aber nicht zu töten vermögen.", wiki: "Evangelium_nach_Matth%C3%A4us"},
+            {fr: "Matthäus 12,36", de: "Ich sage euch aber, dass die Menschen von jedem unnützen Wort, das sie reden werden, Rechenschaft geben müssen am Tag des Gerichts.", wiki: "Evangelium_nach_Matth%C3%A4us"},
+            {fr: "Matthäus 13,43", de: "Dann werden die Gerechten leuchten wie die Sonne im Reich ihres Vaters. Wer Ohren hat zu hören, der höre!", wiki: "Evangelium_nach_Matth%C3%A4us"},
+            {fr: "Matthäus 15,13", de: "Er aber antwortete und sprach: Jede Pflanze, die mein himmlischer Vater nicht gepflanzt hat, wird ausgerottet werden.", wiki: "Evangelium_nach_Matth%C3%A4us"},
+            {fr: "Matthäus 16,25", de: "Denn wer seine Seele retten will, wird sie verlieren; wer aber seine Seele verliert um meinetwillen, wird sie finden.", wiki: "Evangelium_nach_Matth%C3%A4us"},
+            {fr: "Matthäus 18,3", de: "Wahrlich, ich sage euch, wenn ihr nicht umkehrt und werdet wie die Kinder, so werdet ihr keinesfalls in das Reich der Himmel eingehen.", wiki: "Evangelium_nach_Matth%C3%A4us"},
+            {fr: "Matthäus 19,30", de: "Aber viele Erste werden Letzte und Letzte Erste sein.", wiki: "Evangelium_nach_Matth%C3%A4us"},
+            {fr: "Matthäus 20,26", de: "Unter euch aber soll es nicht so sein; sondern wer unter euch groß werden will, der sei euer Diener.", wiki: "Evangelium_nach_Matth%C3%A4us"},
+            {fr: "Matthäus 22,14", de: "Denn viele sind Berufene, wenige aber Auserwählte.", wiki: "Evangelium_nach_Matth%C3%A4us"},
+            {fr: "Matthäus 25,46", de: "Und diese werden hingehen in die ewige Pein, die Gerechten aber in das ewige Leben.", wiki: "Evangelium_nach_Matth%C3%A4us"},
+            {fr: "Matthäus 26,41", de: "Wachet und betet, damit ihr nicht in Versuchung kommt! Der Geist ist willig, aber das Fleisch ist schwach.", wiki: "Evangelium_nach_Matth%C3%A4us"}
+        ],
+        offenbarung: [
+            {fr: "Offenbarung 2,10", de: "Fürchte dich vor nichts, was du leiden wirst! Sei getreu bis in den Tod, so werde ich dir die Krone des Lebens geben.", wiki: "Offenbarung_des_Johannes"},
+            {fr: "Offenbarung 3,3", de: "Gedenke nun, wie du empfangen und gehört hast, und bewahre es und tue Buße! Wenn du nun nicht wachst, werde ich über dich kommen wie ein Dieb.", wiki: "Offenbarung_des_Johannes"},
+            {fr: "Offenbarung 3,18", de: "Ich rate dir, von mir Gold zu kaufen, das im Feuer geläutert ist, damit du reich wirst, und weiße Kleider, damit du dich bekleidest.", wiki: "Offenbarung_des_Johannes"},
+            {fr: "Offenbarung 3,19", de: "Alle, die ich liebhabe, die überführe und züchtige ich. Sei nun eifrig und tue Buße!", wiki: "Offenbarung_des_Johannes"},
+            {fr: "Offenbarung 13,10", de: "Hier ist das Ausharren und der Glaube der Heiligen auf dem rechten Weg.", wiki: "Offenbarung_des_Johannes"},
+            {fr: "Offenbarung 16,15", de: "Siehe, ich komme wie ein Dieb. Glückselig ist, der wacht und seine Kleider bewahrt, damit er nicht nackt einhergehe.", wiki: "Offenbarung_des_Johannes"},
+            {fr: "Offenbarung 20,15", de: "Und wenn jemand nicht geschrieben gefunden wurde im Buch des Lebens, so wurde er in den Feuersee geworfen.", wiki: "Offenbarung_des_Johannes"},
+            {fr: "Offenbarung 21,7", de: "Wer überwindet, der wird dieses erben, und ich werde sein Gott sein, und er wird mein Sohn sein.", wiki: "Offenbarung_des_Johannes"},
+            {fr: "Offenbarung 22,11", de: "Wer Unrecht tut, tue weiter Unrecht, und der Unreine reinige sich weiter; und der Gerechte übe weiter Gerechtigkeit.", wiki: "Offenbarung_des_Johannes"},
+            {fr: "Offenbarung 22,14", de: "Glückselig sind, die ihre Kleider waschen, damit sie Vollmacht haben an dem Baum des Lebens und durch die Tore eingehen.", wiki: "Offenbarung_des_Johannes"},
+            {fr: "Offenbarung 2,4", de: "Aber ich habe gegen dich, dass du deine erste Liebe verlassen hast. Bedenke nun, wovon du gefallen bist, und tue Buße!", wiki: "Offenbarung_des_Johannes"},
+            {fr: "Offenbarung 2,7", de: "Wer überwindet, dem werde ich zu essen geben von dem Baum des Lebens, der im Paradies Gottes ist.", wiki: "Offenbarung_des_Johannes"},
+            {fr: "Offenbarung 2,17", de: "Dem, der überwindet, werde ich von dem verborgenen Manna geben; und ich werde ihm einen weißen Stein geben.", wiki: "Offenbarung_des_Johannes"},
+            {fr: "Offenbarung 2,26", de: "Und wer überwindet und meine Werke bewahrt bis ans Ende, dem werde ich Macht über die Nationen geben.", wiki: "Offenbarung_des_Johannes"},
+            {fr: "Offenbarung 3,5", de: "Wer überwindet, der wird so mit weißen Kleidern bekleidet werden, und ich werde seinen Namen aus dem Buch des Lebens nicht auslöschen.", wiki: "Offenbarung_des_Johannes"},
+            {fr: "Offenbarung 3,11", de: "Siehe, ich komme bald; halte fest, was du hast, damit niemand deine Krone nehme!", wiki: "Offenbarung_des_Johannes"},
+            {fr: "Offenbarung 3,12", de: "Wer überwindet, den werde ich zu einer Säule im Tempel meines Gottes machen.", wiki: "Offenbarung_des_Johannes"},
+            {fr: "Offenbarung 3,21", de: "Wer überwindet, dem werde ich geben, mit mir auf meinem Thron zu sitzen, wie auch ich überwunden und mich gesetzt habe.", wiki: "Offenbarung_des_Johannes"},
+            {fr: "Offenbarung 7,14", de: "Diese sind es, die aus der großen Drangsal kommen, und sie haben ihre Gewänder gewaschen und sie weiß gemacht im Blut des Lammes.", wiki: "Offenbarung_des_Johannes"},
+            {fr: "Offenbarung 12,11", de: "Und sie haben ihn überwunden wegen des Blutes des Lammes und wegen des Wortes ihres Zeugnisses.", wiki: "Offenbarung_des_Johannes"},
+            {fr: "Offenbarung 14,12", de: "Hier ist das Ausharren der Heiligen, welche die Gebote Gottes und den Glauben an Jesus bewahren.", wiki: "Offenbarung_des_Johannes"},
+            {fr: "Offenbarung 15,2", de: "Und ich sah etwas wie ein gläsernes Meer, mit Feuer gemischt, und die Überwinder stehen an dem gläsernen Meer.", wiki: "Offenbarung_des_Johannes"},
+            {fr: "Offenbarung 19,9", de: "Glückselig, die geladen sind zum Hochzeitsmahl des Lammes! Er sprach zu mir: Dies sind die wahrhaftigen Worte Gottes.", wiki: "Offenbarung_des_Johannes"},
+            {fr: "Offenbarung 21,4", de: "Und Gott wird jede Träne von ihren Augen abwischen, und der Tod wird nicht mehr sein, noch Trauer, noch Geschrei, noch Schmerz.", wiki: "Offenbarung_des_Johannes"},
+            {fr: "Offenbarung 21,27", de: "Und keineswegs wird in sie eingehen irgendetwas Gemeines, sondern nur die, welche geschrieben stehen im Lebensbuch des Lammes.", wiki: "Offenbarung_des_Johannes"}
+        ],
+        psalme: [
+            {fr: "Psalm 1,1", de: "Glückselig der Mann, der nicht wandelt im Rat der Gottlosen, noch tritt auf den Weg der Sünder.", wiki: "Buch_der_Psalmen"},
+            {fr: "Psalm 25,9", de: "Er leitet die Demütigen im Recht und lehrt die Demütigen seinen Weg.", wiki: "Buch_der_Psalmen"},
+            {fr: "Psalm 34,19", de: "Nahe ist der Herr denen, die zerbrochenen Herzens sind, und die zerschlagenen Geistes sind, rettet er.", wiki: "Buch_der_Psalmen"},
+            {fr: "Psalm 51,9", de: "Entsündige mich mit Ysop, dass ich rein werde; wasche mich, dass ich weißer werde als Schnee.", wiki: "Buch_der_Psalmen"},
+            {fr: "Psalm 51,19", de: "Die Opfer Gottes sind ein zerbrochener Geist; ein zerbrochenes und zerschlagenes Herz wirst du, Gott, nicht verachten.", wiki: "Buch_der_Psalmen"},
+            {fr: "Psalm 66,10", de: "Denn du hast uns geprüft, o Gott; du hast uns geläutert, wie man Silber läutert.", wiki: "Buch_der_Psalmen"},
+            {fr: "Psalm 119,9", de: "Wie wird ein Jüngling seinen Pfad rein erhalten? Indem er sich hält nach deinem Wort!", wiki: "Buch_der_Psalmen"},
+            {fr: "Psalm 119,67", de: "Ehe ich gedemütigt wurde, irrte ich; jetzt aber bewahre ich dein Wort.", wiki: "Buch_der_Psalmen"},
+            {fr: "Psalm 139,23", de: "Erforsche mich, Gott, und erkenne mein Herz; prüfe mich und erkenne meine Gedanken!", wiki: "Buch_der_Psalmen"},
+            {fr: "Psalm 147,6", de: "Der Herr hilft den Elenden auf und wirft die Gottlosen zu Boden.", wiki: "Buch_der_Psalmen"},
+            {fr: "Psalm 18,31", de: "Gottes Weg ist vollkommen; das Wort des Herrn ist geläutert; ein Schild ist er allen, die sich bergen bei ihm.", wiki: "Buch_der_Psalmen"},
+            {fr: "Psalm 19,8", de: "Das Gesetz des Herrn ist vollkommen, es erquickt die Seele; das Zeugnis des Herrn ist zuverlässig, es macht den Unverständigen weise.", wiki: "Buch_der_Psalmen"},
+            {fr: "Psalm 23,3", de: "Er erquickt meine Seele; er führt mich auf Pfaden der Gerechtigkeit um seines Namens willen.", wiki: "Buch_der_Psalmen"},
+            {fr: "Psalm 25,10", de: "Alle Pfade des Herrn sind Güte und Wahrheit für die, welche seinen Bund und seine Zeugnisse bewahren.", wiki: "Buch_der_Psalmen"},
+            {fr: "Psalm 26,2", de: "Prüfe mich, Herr, und erprobe mich; läutere meine Nieren und mein Herz!", wiki: "Buch_der_Psalmen"},
+            {fr: "Psalm 32,5", de: "Ich tat dir meine Sünde kund und habe meine Schuld nicht verhehlt. Ich sagte: Ich will dem Herrn meine Übertretungen bekennen; und du hast vergeben.", wiki: "Buch_der_Psalmen"},
+            {fr: "Psalm 37,23", de: "Vom Herrn werden die Schritte des Mannes gefestigt, und an seinem Weg hat er Gefallen.", wiki: "Buch_der_Psalmen"},
+            {fr: "Psalm 37,34", de: "Harre auf den Herrn und bewahre seinen Weg, so wird er dich erhöhen, das Land zu erben.", wiki: "Buch_der_Psalmen"},
+            {fr: "Psalm 73,24", de: "Du leitest mich nach deinem Rat, und danach nimmst du mich auf in Herrlichkeit.", wiki: "Buch_der_Psalmen"},
+            {fr: "Psalm 86,11", de: "Weise mir, Herr, deinen Weg; ich will wandeln in deiner Wahrheit; richte mein Herz auf ein Einziges, deinen Namen zu fürchten.", wiki: "Buch_der_Psalmen"},
+            {fr: "Psalm 91,14", de: "Weil er an mir hängt, so will ich ihn erretten; ich will ihn schützen, weil er meinen Namen kennt.", wiki: "Buch_der_Psalmen"},
+            {fr: "Psalm 103,13", de: "Wie ein Vater sich über Kinder erbarmt, so erbarmt sich der Herr über die, welche ihn fürchten.", wiki: "Buch_der_Psalmen"},
+            {fr: "Psalm 119,30", de: "Den Weg der Treue habe ich erwählt, deine Rechte habe ich vor mich gestellt.", wiki: "Buch_der_Psalmen"},
+            {fr: "Psalm 119,105", de: "Dein Wort ist meines Fußes Leuchte und ein Licht auf meinem Pfad.", wiki: "Buch_der_Psalmen"},
+            {fr: "Psalm 121,8", de: "Der Herr wird deinen Ausgang und deinen Eingang behüten von nun an bis in Ewigkeit.", wiki: "Buch_der_Psalmen"}
+        ],
+        roemer: [
+            {fr: "Römer 2,6", de: "Der jedem vergelten wird nach seinen Werken: denen, die mit Verharren in gutem Werk Herrlichkeit suchen, ewiges Leben.", wiki: "Brief_des_Paulus_an_die_R%C3%B6mer"},
+            {fr: "Römer 3,23", de: "Denn es ist kein Unterschied, denn alle haben gesündigt und erlangen nicht die Herrlichkeit Gottes.", wiki: "Brief_des_Paulus_an_die_R%C3%B6mer"},
+            {fr: "Römer 5,3", de: "Wir rühmen uns auch der Bedrängnisse, da wir wissen, dass die Bedrängnis Ausharren bewirkt, das Ausharren aber Bewährung.", wiki: "Brief_des_Paulus_an_die_R%C3%B6mer"},
+            {fr: "Römer 6,23", de: "Denn der Lohn der Sünde ist der Tod, die Gnadengabe Gottes aber ewiges Leben in Christus Jesus, unserem Herrn.", wiki: "Brief_des_Paulus_an_die_R%C3%B6mer"},
+            {fr: "Römer 8,1", de: "Also gibt es jetzt keine Verdammnis für die, die in Christus Jesus sind, die nicht nach dem Fleisch wandeln.", wiki: "Brief_des_Paulus_an_die_R%C3%B6mer"},
+            {fr: "Römer 10,9", de: "Dass, wenn du mit deinem Mund Jesus als Herrn bekennst und in deinem Herzen glaubst, du gerettet werden wirst.", wiki: "Brief_des_Paulus_an_die_R%C3%B6mer"},
+            {fr: "Römer 11,22", de: "Sieh nun die Güte und die Strenge Gottes: gegen die, welche gefallen sind, Strenge; gegen dich aber Güte.", wiki: "Brief_des_Paulus_an_die_R%C3%B6mer"},
+            {fr: "Römer 12,2", de: "Und seid nicht gleichförmig dieser Welt, sondern werdet verwandelt durch die Erneuerung eures Sinnes.", wiki: "Brief_des_Paulus_an_die_R%C3%B6mer"},
+            {fr: "Römer 12,3", de: "Ich sage einem jeden, der unter euch ist, nicht höher von sich zu denken, als zu denken sich gebührt.", wiki: "Brief_des_Paulus_an_die_R%C3%B6mer"},
+            {fr: "Römer 12,16", de: "Sinnt auf das Gleiche gegeneinander; sinnt nicht auf hohe Dinge, sondern haltet euch zu den Niedrigen.", wiki: "Brief_des_Paulus_an_die_R%C3%B6mer"},
+            {fr: "Römer 1,16", de: "Denn ich schäme mich des Evangeliums nicht, denn es ist Gottes Kraft zum Heil und zur Rettung jedem Glaubenden.", wiki: "Brief_des_Paulus_an_die_R%C3%B6mer"},
+            {fr: "Römer 2,7", de: "Denen, die mit Ausdauer in gutem Werk Herrlichkeit und Ehre und Unvergänglichkeit suchen, ewiges Leben.", wiki: "Brief_des_Paulus_an_die_R%C3%B6mer"},
+            {fr: "Römer 5,1", de: "Da wir nun aus Glauben gerechtfertigt worden sind, so haben wir Frieden mit Gott durch unseren Herrn Jesus Christus.", wiki: "Brief_des_Paulus_an_die_R%C3%B6mer"},
+            {fr: "Römer 5,5", de: "Die Hoffnung aber lässt nicht zuschanden werden, denn die Liebe Gottes ist ausgegossen in unsere Herzen.", wiki: "Brief_des_Paulus_an_die_R%C3%B6mer"},
+            {fr: "Römer 8,14", de: "Denn so viele durch den Geist Gottes geleitet werden, diese sind Söhne Gottes.", wiki: "Brief_des_Paulus_an_die_R%C3%B6mer"},
+            {fr: "Römer 8,28", de: "Wir wissen aber, dass denen, die Gott lieben, alle Dinge zum Guten mitwirken, denen, die nach Vorsatz berufen sind.", wiki: "Brief_des_Paulus_an_die_R%C3%B6mer"},
+            {fr: "Römer 8,31", de: "Was werden wir nun hierzu sagen? Wenn Gott für uns ist, wer gegen uns?", wiki: "Brief_des_Paulus_an_die_R%C3%B6mer"},
+            {fr: "Römer 8,38", de: "Denn ich bin überzeugt, dass weder Tod noch Leben, weder Engel noch Fürstentümer uns zu scheiden vermögen von der Liebe Gottes.", wiki: "Brief_des_Paulus_an_die_R%C3%B6mer"},
+            {fr: "Römer 10,13", de: "Denn jeder, wer irgend den Namen des Herrn anrufen wird, wird gerettet werden.", wiki: "Brief_des_Paulus_an_die_R%C3%B6mer"},
+            {fr: "Römer 12,1", de: "Ich ermahne euch nun, Brüder, durch die Erbarmungen Gottes, eure Leiber darzustellen als ein lebendiges, heiliges, Gott wohlgefälliges Opfer.", wiki: "Brief_des_Paulus_an_die_R%C3%B6mer"},
+            {fr: "Römer 12,9", de: "Die Liebe sei ungeheuchelt! Verabscheut das Böse, haltet fest am Guten!", wiki: "Brief_des_Paulus_an_die_R%C3%B6mer"},
+            {fr: "Römer 12,12", de: "In Hoffnung freut euch; in Trübsal harrt aus; im Gebet haltet an!", wiki: "Brief_des_Paulus_an_die_R%C3%B6mer"},
+            {fr: "Römer 12,21", de: "Lass dich nicht vom Bösen überwinden, sondern überwinde das Böse mit dem Guten.", wiki: "Brief_des_Paulus_an_die_R%C3%B6mer"},
+            {fr: "Römer 13,12", de: "Die Nacht ist weit vorgerückt, und der Tag ist nahe. Lasst uns nun die Werke der Finsternis ablegen und die Waffen des Lichts anziehen.", wiki: "Brief_des_Paulus_an_die_R%C3%B6mer"},
+            {fr: "Römer 14,8", de: "Denn wenn wir leben, leben wir dem Herrn, und wenn wir sterben, sterben wir dem Herrn. Wir sind des Herrn.", wiki: "Brief_des_Paulus_an_die_R%C3%B6mer"}
+        ],
+        epheser: [
+            {fr: "Epheser 2,8", de: "Denn aus Gnade seid ihr gerettet durch Glauben; und das nicht aus euch, Gottes Gabe ist es; nicht aus Werken.", wiki: "Brief_des_Paulus_an_die_Epheser"},
+            {fr: "Epheser 4,1", de: "Ermahne ich euch nun, würdig zu wandeln der Berufung, mit aller Demut und Sanftmut, mit Langmut.", wiki: "Brief_des_Paulus_an_die_Epheser"},
+            {fr: "Epheser 4,22", de: "Dass ihr, was den früheren Lebenswandel betrifft, abgelegt habt den alten Menschen, der sich nach den betrügerischen Begierden verderbte.", wiki: "Brief_des_Paulus_an_die_Epheser"},
+            {fr: "Epheser 4,30", de: "Und betrübt nicht den Heiligen Geist Gottes, mit dem ihr versiegelt worden seid für den Tag der Erlösung.", wiki: "Brief_des_Paulus_an_die_Epheser"},
+            {fr: "Epheser 5,6", de: "Niemand verführe euch mit leeren Worten; denn um dieser Dinge willen kommt der Zorn Gottes über die Söhne des Ungehorsams.", wiki: "Brief_des_Paulus_an_die_Epheser"},
+            {fr: "Epheser 5,8", de: "Denn ihr wart einst Finsternis, jetzt aber seid ihr Licht im Herrn; wandelt als Kinder des Lichts.", wiki: "Brief_des_Paulus_an_die_Epheser"},
+            {fr: "Epheser 5,15", de: "Seht nun genau zu, wie ihr wandelt, nicht als Unweise, sondern als Weise, die die Zeit auskaufen.", wiki: "Brief_des_Paulus_an_die_Epheser"},
+            {fr: "Epheser 5,26", de: "Damit er sie heiligte, sie reinigend durch das Wasserbad im Wort.", wiki: "Brief_des_Paulus_an_die_Epheser"},
+            {fr: "Epheser 6,11", de: "Zieht die ganze Waffenrüstung Gottes an, damit ihr zu bestehen vermögt gegen die Listen des Teufels.", wiki: "Brief_des_Paulus_an_die_Epheser"},
+            {fr: "Epheser 6,13", de: "Deshalb nehmt die ganze Waffenrüstung Gottes, damit ihr an dem bösen Tag zu widerstehen vermögt.", wiki: "Brief_des_Paulus_an_die_Epheser"},
+            {fr: "Epheser 1,7", de: "In ihm haben wir die Erlösung durch sein Blut, die Vergebung der Verfehlungen, nach dem Reichtum seiner Gnade.", wiki: "Brief_des_Paulus_an_die_Epheser"},
+            {fr: "Epheser 2,4", de: "Gott aber, der reich ist an Barmherzigkeit, wegen seiner vielen Liebe, womit er uns geliebt hat.", wiki: "Brief_des_Paulus_an_die_Epheser"},
+            {fr: "Epheser 2,5", de: "Auch als wir in den Verfehlungen tot waren, hat er uns mit dem Christus lebendig gemacht – aus Gnade seid ihr gerettet.", wiki: "Brief_des_Paulus_an_die_Epheser"},
+            {fr: "Epheser 2,10", de: "Denn wir sind sein Werk, geschaffen in Christus Jesus zu guten Werken, die Gott zuvor bereitet hat, damit wir in ihnen wandeln.", wiki: "Brief_des_Paulus_an_die_Epheser"},
+            {fr: "Epheser 3,17", de: "Dass der Christus durch den Glauben in euren Herzen wohne, indem ihr in Liebe gewurzelt und gegründet seid.", wiki: "Brief_des_Paulus_an_die_Epheser"},
+            {fr: "Epheser 4,2", de: "Mit aller Demut und Sanftmut, mit Langmut, einander in Liebe ertragend.", wiki: "Brief_des_Paulus_an_die_Epheser"},
+            {fr: "Epheser 4,3", de: "Eifrig bemüht, die Einheit des Geistes zu bewahren in dem Band des Friedens.", wiki: "Brief_des_Paulus_an_die_Epheser"},
+            {fr: "Epheser 4,23", de: "Und dass ihr erneuert werdet im Geist eurer Gesinnung und den neuen Menschen anzieht.", wiki: "Brief_des_Paulus_an_die_Epheser"},
+            {fr: "Epheser 4,26", de: "Zürnt, und sündigt nicht! Die Sonne gehe nicht unter über eurem Zorn.", wiki: "Brief_des_Paulus_an_die_Epheser"},
+            {fr: "Epheser 4,32", de: "Seid aber gegeneinander gütig, mitleidig, einander vergebend, gleichwie auch Gott in Christus euch vergeben hat.", wiki: "Brief_des_Paulus_an_die_Epheser"},
+            {fr: "Epheser 5,1", de: "Seid nun Nachahmer Gottes als geliebte Kinder und wandelt in der Liebe.", wiki: "Brief_des_Paulus_an_die_Epheser"},
+            {fr: "Epheser 5,11", de: "Und habt keine Gemeinschaft mit den unfruchtbaren Werken der Finsternis, deckt sie vielmehr auf.", wiki: "Brief_des_Paulus_an_die_Epheser"},
+            {fr: "Epheser 5,19", de: "Redet zueinander in Psalmen und Lobgesängen und geistlichen Liedern, singt und spielt dem Herrn in eurem Herzen.", wiki: "Brief_des_Paulus_an_die_Epheser"},
+            {fr: "Epheser 6,10", de: "Im Übrigen, Brüder, seid stark im Herrn und in der Macht seiner Stärke.", wiki: "Brief_des_Paulus_an_die_Epheser"},
+            {fr: "Epheser 6,14", de: "Steht nun, eure Lenden umgürtet mit Wahrheit, und angetan mit dem Brustpanzer der Gerechtigkeit.", wiki: "Brief_des_Paulus_an_die_Epheser"}
+        ],
+        lukas: [
+            {fr: "Lukas 1,50", de: "Und seine Barmherzigkeit währt von Geschlecht zu Geschlecht über die, welche ihn fürchten.", wiki: "Evangelium_nach_Lukas"},
+            {fr: "Lukas 3,8", de: "Bringt nun Früchte, die der Buße würdig sind! Und beginnt nicht, bei euch selbst zu sagen: Wir haben Abraham zum Vater.", wiki: "Evangelium_nach_Lukas"},
+            {fr: "Lukas 6,36", de: "Seid barmherzig, wie auch euer Vater barmherzig ist.", wiki: "Evangelium_nach_Lukas"},
+            {fr: "Lukas 6,37", de: "Richtet nicht, so werdet ihr nicht gerichtet; verdammt nicht, so werdet ihr nicht verdammt; sprecht los, so werdet ihr losgesprochen werden.", wiki: "Evangelium_nach_Lukas"},
+            {fr: "Lukas 9,23", de: "Er sprach aber zu allen: Wenn jemand mir nachkommen will, der verleugne sich selbst und nehme sein Kreuz täglich auf sich und folge mir nach.", wiki: "Evangelium_nach_Lukas"},
+            {fr: "Lukas 11,9", de: "Und ich sage euch: Bittet, und es wird euch gegeben werden; sucht, und ihr werdet finden; klopft an, und es wird euch geöffnet werden.", wiki: "Evangelium_nach_Lukas"},
+            {fr: "Lukas 11,28", de: "Er aber sprach: Glückselig vielmehr, die das Wort Gottes hören und bewahren!", wiki: "Evangelium_nach_Lukas"},
+            {fr: "Lukas 12,15", de: "Er sprach aber zu ihnen: Seht zu und hütet euch vor aller Habsucht! Denn nicht weil jemand Überfluss hat, besteht sein Leben aus seinen Gütern.", wiki: "Evangelium_nach_Lukas"},
+            {fr: "Lukas 12,31", de: "Trachtet vielmehr nach seinem Reich, und dies wird euch hinzugefügt werden.", wiki: "Evangelium_nach_Lukas"},
+            {fr: "Lukas 12,32", de: "Fürchte dich nicht, du kleine Herde! Denn es hat eurem Vater gefallen, euch das Reich zu geben.", wiki: "Evangelium_nach_Lukas"},
+            {fr: "Lukas 13,5", de: "Nein, sage ich euch, sondern wenn ihr nicht Buße tut, werdet ihr alle ebenso umkommen.", wiki: "Evangelium_nach_Lukas"},
+            {fr: "Lukas 13,24", de: "Ringt danach, durch die enge Pforte einzugehen; denn viele, sage ich euch, werden einzugehen suchen und es nicht vermögen.", wiki: "Evangelium_nach_Lukas"},
+            {fr: "Lukas 14,11", de: "Denn jeder, der sich selbst erhöht, wird erniedrigt werden; und wer sich selbst erniedrigt, wird erhöht werden.", wiki: "Evangelium_nach_Lukas"},
+            {fr: "Lukas 15,7", de: "Ich sage euch: So wird Freude im Himmel sein über einen Sünder, der Buße tut, mehr als über neunundneunzig Gerechte, die der Buße nicht bedürfen.", wiki: "Evangelium_nach_Lukas"},
+            {fr: "Lukas 16,10", de: "Wer im Geringsten treu ist, ist auch in Vielem treu; und wer im Geringsten ungerecht ist, ist auch in Vielem ungerecht.", wiki: "Evangelium_nach_Lukas"},
+            {fr: "Lukas 16,13", de: "Kein Hausknecht kann zwei Herren dienen; denn entweder wird er den einen hassen und den anderen lieben. Ihr könnt nicht Gott dienen und dem Mammon.", wiki: "Evangelium_nach_Lukas"},
+            {fr: "Lukas 17,21", de: "Man wird nicht sagen: Siehe hier! oder: Siehe dort! Denn siehe, das Reich Gottes ist mitten unter euch.", wiki: "Evangelium_nach_Lukas"},
+            {fr: "Lukas 18,14", de: "Dieser ging gerechtfertigt hinab in sein Haus vor jenem; denn jeder, der sich selbst erhöht, wird erniedrigt werden.", wiki: "Evangelium_nach_Lukas"},
+            {fr: "Lukas 18,17", de: "Wahrlich, ich sage euch: Wer das Reich Gottes nicht annimmt wie ein Kind, wird keineswegs hineingehen.", wiki: "Evangelium_nach_Lukas"},
+            {fr: "Lukas 18,27", de: "Er aber sprach: Was bei Menschen unmöglich ist, ist möglich bei Gott.", wiki: "Evangelium_nach_Lukas"},
+            {fr: "Lukas 19,10", de: "Denn der Sohn des Menschen ist gekommen, zu suchen und zu retten, was verloren ist.", wiki: "Evangelium_nach_Lukas"},
+            {fr: "Lukas 21,19", de: "Durch euer Ausharren gewinnt eure Seelen.", wiki: "Evangelium_nach_Lukas"},
+            {fr: "Lukas 21,34", de: "Hütet euch aber, dass eure Herzen nicht etwa beschwert werden durch Rausch und Sorgen des Lebens und jener Tag plötzlich über euch hereinbricht.", wiki: "Evangelium_nach_Lukas"},
+            {fr: "Lukas 21,36", de: "Wacht nun und betet allezeit, damit ihr Kraft habt, diesem allem zu entfliehen und vor dem Sohn des Menschen zu stehen.", wiki: "Evangelium_nach_Lukas"},
+            {fr: "Lukas 22,46", de: "Und er sprach zu ihnen: Was schlaft ihr? Steht auf und betet, damit ihr nicht in Versuchung kommt!", wiki: "Evangelium_nach_Lukas"}
+        ],
+        johannes: [
+            {fr: "Johannes 1,12", de: "So viele ihn aber aufnahmen, denen gab er das Recht, Kinder Gottes zu werden, denen, die an seinen Namen glauben.", wiki: "Evangelium_nach_Johannes"},
+            {fr: "Johannes 3,3", de: "Jesus antwortete und sprach zu ihm: Wahrlich, wahrlich, ich sage dir: Wenn jemand nicht von Neuem geboren wird, kann er das Reich Gottes nicht sehen.", wiki: "Evangelium_nach_Johannes"},
+            {fr: "Johannes 3,16", de: "Denn so hat Gott die Welt geliebt, dass er seinen eingeborenen Sohn gab, damit jeder, der an ihn glaubt, nicht verloren gehe, sondern ewiges Leben habe.", wiki: "Evangelium_nach_Johannes"},
+            {fr: "Johannes 3,36", de: "Wer an den Sohn glaubt, hat ewiges Leben; wer aber dem Sohn nicht gehorcht, wird das Leben nicht sehen, sondern der Zorn Gottes bleibt auf ihm.", wiki: "Evangelium_nach_Johannes"},
+            {fr: "Johannes 4,14", de: "Wer aber von dem Wasser trinkt, das ich ihm geben werde, den wird in Ewigkeit nicht dürsten; das Wasser wird in ihm eine Quelle werden.", wiki: "Evangelium_nach_Johannes"},
+            {fr: "Johannes 5,24", de: "Wahrlich, wahrlich, ich sage euch: Wer mein Wort hört und dem glaubt, der mich gesandt hat, der hat ewiges Leben und kommt nicht ins Gericht.", wiki: "Evangelium_nach_Johannes"},
+            {fr: "Johannes 6,35", de: "Jesus sprach zu ihnen: Ich bin das Brot des Lebens; wer zu mir kommt, den wird nicht hungern, und wer an mich glaubt, den wird niemals dürsten.", wiki: "Evangelium_nach_Johannes"},
+            {fr: "Johannes 6,37", de: "Alles, was mir der Vater gibt, wird zu mir kommen; und wer zu mir kommt, den werde ich keineswegs hinausstoßen.", wiki: "Evangelium_nach_Johannes"},
+            {fr: "Johannes 8,12", de: "Jesus redete nun wieder zu ihnen und sprach: Ich bin das Licht der Welt; wer mir nachfolgt, wird nicht in der Finsternis wandeln, sondern das Licht des Lebens haben.", wiki: "Evangelium_nach_Johannes"},
+            {fr: "Johannes 8,31", de: "Jesus sprach nun zu den Juden: Wenn ihr in meinem Wort bleibt, so seid ihr wahrhaft meine Jünger; und ihr werdet die Wahrheit erkennen.", wiki: "Evangelium_nach_Johannes"},
+            {fr: "Johannes 8,32", de: "Und die Wahrheit wird euch frei machen.", wiki: "Evangelium_nach_Johannes"},
+            {fr: "Johannes 8,51", de: "Wahrlich, wahrlich, ich sage euch: Wenn jemand mein Wort bewahrt, so wird er den Tod nicht sehen in Ewigkeit.", wiki: "Evangelium_nach_Johannes"},
+            {fr: "Johannes 10,9", de: "Ich bin die Tür; wenn jemand durch mich eingeht, so wird er gerettet werden und wird ein- und ausgehen und Weide finden.", wiki: "Evangelium_nach_Johannes"},
+            {fr: "Johannes 10,11", de: "Ich bin der gute Hirte; der gute Hirte lässt sein Leben für die Schafe.", wiki: "Evangelium_nach_Johannes"},
+            {fr: "Johannes 10,27", de: "Meine Schafe hören meine Stimme, und ich kenne sie, und sie folgen mir; und ich gebe ihnen ewiges Leben.", wiki: "Evangelium_nach_Johannes"},
+            {fr: "Johannes 10,28", de: "Und sie gehen nicht verloren in Ewigkeit, und niemand wird sie aus meiner Hand rauben.", wiki: "Evangelium_nach_Johannes"},
+            {fr: "Johannes 11,25", de: "Jesus sprach zu ihr: Ich bin die Auferstehung und das Leben; wer an mich glaubt, wird leben, auch wenn er stirbt.", wiki: "Evangelium_nach_Johannes"},
+            {fr: "Johannes 12,25", de: "Wer seine Seele liebt, verliert sie; und wer seine Seele in dieser Welt hasst, wird sie zum ewigen Leben bewahren.", wiki: "Evangelium_nach_Johannes"},
+            {fr: "Johannes 12,46", de: "Ich bin als Licht in die Welt gekommen, damit jeder, der an ihn glaubt, nicht in der Finsternis bleibe.", wiki: "Evangelium_nach_Johannes"},
+            {fr: "Johannes 14,1", de: "Euer Herz werde nicht bestürzt. Ihr glaubt an Gott, glaubt auch an mich!", wiki: "Evangelium_nach_Johannes"},
+            {fr: "Johannes 14,6", de: "Jesus spricht zu ihm: Ich bin der Weg und die Wahrheit und das Leben; niemand kommt zum Vater als nur durch mich.", wiki: "Evangelium_nach_Johannes"},
+            {fr: "Johannes 14,15", de: "Wenn ihr mich liebt, so werdet ihr meine Gebote halten.", wiki: "Evangelium_nach_Johannes"},
+            {fr: "Johannes 14,27", de: "Frieden lasse ich euch, meinen Frieden gebe ich euch; nicht wie die Welt gibt, gebe ich euch. Euer Herz werde nicht bestürzt.", wiki: "Evangelium_nach_Johannes"},
+            {fr: "Johannes 15,5", de: "Ich bin der Weinstock, ihr seid die Reben. Wer in mir bleibt und ich in ihm, der brings viel Frucht; denn getrennt von mir könnt ihr nichts tun.", wiki: "Evangelium_nach_Johannes"},
+            {fr: "Johannes 16,33", de: "Dies habe ich zu euch geredet, damit ihr in mir Frieden habt. In der Welt habt ihr Bedrängnis; aber seid getrost, ich habe die Welt überwunden.", wiki: "Evangelium_nach_Johannes"}
+        ],
+        apostel: [
+            {fr: "Apostelgeschichte 2,21", de: "Und es wird geschehen: Jeder, wer irgend den Namen des Herrn anrufen wird, wird gerettet werden.", wiki: "Apostelgeschichte"},
+            {fr: "Apostelgeschichte 2,38", de: "Petrus aber sprach zu ihnen: Tut Buße, und jeder von euch lasse sich taufen auf den Namen Jesu Christi zur Vergebung eurer Sünden.", wiki: "Apostelgeschichte"},
+            {fr: "Apostelgeschichte 3,19", de: "So tut nun Buße und bekehrt euch, dass eure Sünden ausgetilgt werden, damit Zeiten der Erquickung kommen vom Angesicht des Herrn.", wiki: "Apostelgeschichte"},
+            {fr: "Apostelgeschichte 4,12", de: "Und es ist in keinem anderen das Heil; denn es ist auch kein anderer Name unter dem Himmel, in dem wir gerettet werden müssen.", wiki: "Apostelgeschichte"},
+            {fr: "Apostelgeschichte 5,29", de: "Petrus und die Apostel antworteten und sprachen: Man muss Gott mehr gehorchen als Menschen.", wiki: "Apostelgeschichte"},
+            {fr: "Apostelgeschichte 9,31", de: "So hatte nun die Gemeinde Frieden und wurde auferbaut und wandelte in der Furcht des Herrn und wuchs durch den Trost des Heiligen Geistes.", wiki: "Apostelgeschichte"},
+            {fr: "Apostelgeschichte 10,34", de: "Petrus aber öffnete den Mund und sprach: In Wahrheit begreife ich, dass Gott die Person nicht ansieht, sondern in jeder Nation, wer ihn fürchtet.", wiki: "Apostelgeschichte"},
+            {fr: "Apostelgeschichte 11,18", de: "Als sie aber dies gehört hatten, beruhigten sie sich und verherrlichten Gott und sprachen: Dann hat Gott also auch den Nationen die Buße gegeben zum Leben.", wiki: "Apostelgeschichte"},
+            {fr: "Apostelgeschichte 13,38", de: "So sei es euch nun kund, Brüder, dass durch diesen euch Vergebung der Sünden verkündigt wird.", wiki: "Apostelgeschichte"},
+            {fr: "Apostelgeschichte 13,47", de: "Denn so hat uns der Herr geboten: Ich habe dich zum Licht der Nationen gesetzt, damit du zum Heil seist bis an das Ende der Erde.", wiki: "Apostelgeschichte"},
+            {fr: "Apostelgeschichte 14,22", de: "Sie stärkten die Seelen der Jünger und ermahnten sie, im Glauben zu verharren, und sagten, dass wir durch viele Bedrängnisse in das Reich Gottes eingehen müssen.", wiki: "Apostelgeschichte"},
+            {fr: "Apostelgeschichte 15,11", de: "Sondern wir glauben durch die Gnade des Herrn Jesus in derselben Weise gerettet zu werden wie auch jene.", wiki: "Apostelgeschichte"},
+            {fr: "Apostelgeschichte 16,31", de: "Sie aber sprachen: Glaube an den Herrn Jesus, und du wirst gerettet werden, du und dein Haus.", wiki: "Apostelgeschichte"},
+            {fr: "Apostelgeschichte 17,27", de: "Dass sie Gott suchen sollten, ob sie ihn wohl tastend finden möchten, obgleich er nicht fern ist von jedem von uns.", wiki: "Apostelgeschichte"},
+            {fr: "Apostelgeschichte 17,30", de: "Nachdem nun Gott die Zeiten der Unwissenheit übersehen hat, gebietet er jetzt den Menschen, dass sie alle überall Buße tun sollen.", wiki: "Apostelgeschichte"},
+            {fr: "Apostelgeschichte 20,21", de: "Indem ich sowohl Juden als Griechen die Buße zu Gott und den Glauben an unseren Herrn Jesus bezeugte.", wiki: "Apostelgeschichte"},
+            {fr: "Apostelgeschichte 20,24", de: "Aber ich achte mein Leben nicht der Rede wert, damit ich meinen Lauf vollende und den Dienst, das Evangelium der Gnade Gottes zu bezeugen.", wiki: "Apostelgeschichte"},
+            {fr: "Apostelgeschichte 20,28", de: "Habt Acht auf euch selbst und auf die ganze Herde, in welcher der Heilige Geist euch als Aufseher gesetzt hat, die Gemeinde Gottes zu hüten.", wiki: "Apostelgeschichte"},
+            {fr: "Apostelgeschichte 20,32", de: "Und nun befehle ich euch Gott und dem Wort seiner Gnade an, das die Kraft hat, aufzubauen und ein Erbe zu geben unter allen Geheiligten.", wiki: "Apostelgeschichte"},
+            {fr: "Apostelgeschichte 22,16", de: "Und nun, was zögerst du? Steh auf, lass dich taufen und deine Sünden abwaschen, indem du seinen Namen anrufst!", wiki: "Apostelgeschichte"},
+            {fr: "Apostelgeschichte 24,15", de: "Und ich habe die Hoffnung zu Gott, dass eine Auferstehung sowohl der Gerechten als auch der Ungerechten sein wird.", wiki: "Apostelgeschichte"},
+            {fr: "Apostelgeschichte 24,16", de: "Darum übe ich mich auch, allezeit ein anstößiges Gewissen zu haben vor Gott und den Menschen.", wiki: "Apostelgeschichte"},
+            {fr: "Apostelgeschichte 26,18", de: "Um ihre Augen zu öffnen, dass sie sich bekehren von der Finsternis zum Licht, damit sie Vergebung der Sünden empfangen.", wiki: "Apostelgeschichte"},
+            {fr: "Apostelgeschichte 26,20", de: "Sondern ich verkündigte, dass sie Buße tun und sich zu Gott bekehren sollten, indem sie der Buße würdige Werke taten.", wiki: "Apostelgeschichte"},
+            {fr: "Apostelgeschichte 28,28", de: "So sei es euch nun kund, dass dieses Heil Gottes den Nationen gesandt ist; sie werden auch hören.", wiki: "Apostelgeschichte"}
+        ],
+        philosophie: [
+            {fr: "Johannes 3,16", de: "Denn so hat Gott die Welt geliebt, dass er seinen eingeborenen Sohn gab, damit jeder, der an ihn glaubt, nicht verloren gehe, sondern ewiges Leben habe.", wiki: "Evangelium_nach_Johannes"},
+            {fr: "Matthäus 19,26", de: "Jesus aber sah sie an und sprach zu ihnen: Bei Menschen ist dies unmöglich, bei Gott aber sind alle Dinge möglich.", wiki: "Evangelium_nach_Matth%C3%A4us"},
+            {fr: "Psalm 23,1", de: "Der Herr ist mein Hirte, mir wird nichts mangeln. Er weidet mich auf einer grünen Aue.", wiki: "Buch_der_Psalmen"},
+            {fr: "Lukas 15,4", de: "Welcher Mensch ist unter euch, der hundert Schafe hat und, wenn er eins von ihnen verloren hat, nicht die neunundneunzig in der Wüste lässt und dem verlorenen nachgeht?", wiki: "Evangelium_nach_Lukas"},
+            {fr: "Jesaja 41,10", de: "Fürchte dich nicht, denn ich bin mit dir; weiche nicht, denn ich bin dein Gott; ich stärke dich, ich helfe dir auch.", wiki: "Jesaja"},
+            {fr: "Römer 8,28", de: "Wir wissen aber, dass denen, die Gott lieben, alle Dinge zum Guten mitwirken, denen, die nach seinem Vorsatz berufen sind.", wiki: "Brief_des_Paulus_an_die_R%C3%B6mer"},
+            {fr: "Johannes 14,6", de: "Jesus spricht zu ihm: Ich bin der Weg und die Wahrheit und das Leben; niemand kommt zum Vater als nur durch mich.", wiki: "Evangelium_nach_Johannes"},
+            {fr: "Matthäus 7,7", de: "Bittet, und es wird euch gegeben werden; sucht, und ihr werdet finden; klopft an, und es wird euch geöffnet werden.", wiki: "Evangelium_nach_Matth%C3%A4us"},
+            {fr: "Psalm 91,11", de: "Denn er wird seinen Engeln über dir befehlen, dich zu behüten auf allen deinen Wegen.", wiki: "Buch_der_Psalmen"},
+            {fr: "Lukas 19,10", de: "Denn der Sohn des Menschen ist gekommen, zu suchen und zu retten, was verloren ist. Wir sind nicht verlassen.", wiki: "Evangelium_nach_Lukas"},
+            {fr: "1. Petrus 5,7", de: "Alle eure Sorge werft auf ihn, denn er besorgt euch.", wiki: "1._Brief_des_Petrus"},
+            {fr: "Jesaja 40,31", de: "Die aber auf den Herrn harren, neue Kraft gewinnen sie; sie heben die Schwingen empor wie die Adler.", wiki: "Jesaja"},
+            {fr: "Johannes 10,28", de: "Und ich gebe ihnen ewiges Leben, und sie gehen nicht verloren in Ewigkeit, und niemand wird sie aus meiner Hand rauben.", wiki: "Evangelium_nach_Johannes"},
+            {fr: "Römer 10,13", de: "Denn jeder, wer irgend den Namen des Herrn anrufen wird, wird gerettet werden. Der Weg steht offen.", wiki: "Brief_des_Paulus_an_die_R%C3%B6mer"},
+            {fr: "Matthäus 28,20", de: "Und siehe, ich bin bei euch alle Tage bis zur Vollendung des Zeitalters.", wiki: "Evangelium_nach_Matth%C3%A4us"},
+            {fr: "Psalm 46,2", de: "Gott ist uns Zuflucht und Stärke, eine Hilfe, reichlich gefunden in Bedrängnissen.", wiki: "Buch_der_Psalmen"},
+            {fr: "Johannes 8,12", de: "Ich bin das Licht der Welt; wer mir nachfolgt, wird nicht in der Finsternis wandeln, sondern das Licht des Lebens haben.", wiki: "Evangelium_nach_Johannes"},
+            {fr: "Lukas 11,10", de: "Denn jeder Bittende empfängt, und der Suchende findet, und dem Anklopfenden wird geöffnet.", wiki: "Evangelium_nach_Lukas"},
+            {fr: "Offenbarung 21,4", de: "Und Gott wird jede Träne von ihren Augen abwischen, und der Tod wird nicht mehr sein, noch Trauer, noch Schmerz.", wiki: "Offenbarung_des_Johannes"},
+            {fr: "Psalm 121,2", de: "Meine Hilfe kommt vom Herrn, der Himmel und Erde gemacht hat.", wiki: "Buch_der_Psalmen"},
+            {fr: "Römer 8,31", de: "Was werden wir nun hierzu sagen? Wenn Gott für uns ist, wer gegen uns? Wir wandeln im Schutz.", wiki: "Brief_des_Paulus_an_die_R%C3%B6mer"},
+            {fr: "Matthäus 5,14", de: "Ihr seid das Licht der Welt. Eine Stadt, die oben auf einem Berg liegt, kann nicht verborgen sein.", wiki: "Evangelium_nach_Matth%C3%A4us"},
+            {fr: "Johannes 16,33", de: "In der Welt habt ihr Bedrängnis; aber seid getrost, ich habe die Welt überwunden.", wiki: "Evangelium_nach_Johannes"},
+            {fr: "Psalm 27,1", de: "Der Herr ist mein Licht und mein Heil, vor wem sollte ich mich fürchten? Der Herr ist meines Lebens Kraft.", wiki: "Buch_der_Psalmen"},
+            {fr: "Lukas 12,32", de: "Fürchte dich nicht, du kleine Herde! Denn es hat eurem Vater gefallen, euch das Reich zu geben.", wiki: "Evangelium_nach_Lukas"},
+            {fr: "Epheser 2,8", de: "Denn aus Gnade seid ihr gerettet durch Glauben; und das nicht aus euch, Gottes Gabe ist es.", wiki: "Brief_des_Paulus_an_die_Epheser"},
+            {fr: "Psalm 34,9", de: "Schmeckt und seht, dass der Herr gütig ist! Glückselig der Mann, der sich birgt bei ihm.", wiki: "Buch_der_Psalmen"},
+            {fr: "Johannes 11,25", de: "Ich bin die Auferstehung und das Leben; wer an mich glaubt, wird leben, auch wenn er stirbt.", wiki: "Evangelium_nach_Johannes"},
+            {fr: "Römer 5,5", de: "Die Hoffnung aber lässt nicht zuschanden werden, denn die Liebe Gottes ist ausgegossen in unsere Herzen.", wiki: "Brief_des_Paulus_an_die_R%C3%B6mer"},
+            {fr: "Matthäus 11,28", de: "Kommt her zu mir, alle ihr Mühseligen und Beladenen! Und ich werde euch Ruhe geben.", wiki: "Evangelium_nach_Matth%C3%A4us"},
+            {fr: "Psalm 103,11", de: "Denn so hoch der Himmel über der Erde ist, so gewaltig ist seine Güte über denen, die ihn fürchten.", wiki: "Buch_der_Psalmen"},
+            {fr: "Lukas 1,37", de: "Denn kein Wort, das von Gott kommt, wird kraftlos sein.", wiki: "Evangelium_nach_Lukas"},
+            {fr: "Apostelgeschichte 16,31", de: "Glaube an den Herrn Jesus, und du wirst gerettet werden, du und dein Haus.", wiki: "Apostelgeschichte"},
+            {fr: "Psalm 138,7", de: "Wenn ich mitten durch Drangsal wandle, so erquickst du mich; deine Rechte rettet mich.", wiki: "Buch_der_Psalmen"},
+            {fr: "Offenbarung 22,17", de: "Und wen dürstet, der komme; wer da will, nehme das Wasser des Lebens umsonst. Niemand ist verloren.", wiki: "Offenbarung_des_Johannes"},
+            {fr: "Prediger 3,1", de: "Ein jegliches hat seine Zeit, und alles Vornehmen unter dem Himmel hat seine Stunde.", wiki: "Kohelet"},
+            {fr: "1. Korinther 13,13", de: "Nun aber bleiben Glaube, Hoffnung, Liebe, diese drei; die größte aber von diesen ist die Liebe.", wiki: "1._Brief_des_Paulus_an_die_Korinther"},
+            {fr: "Sprüche 4,23", de: "Mehr als alles andere behüte dein Herz; denn von ihm geht das Leben aus.", wiki: "Buch_der_Spr%C3%BCche"},
+            {fr: "Johannes 8,32", de: "Und ihr werdet die Wahrheit erkennen, und die Wahrheit wird euch frei machen.", wiki: "Evangelium_nach_Johannes"},
+            {fr: "Prediger 1,9", de: "Was ist es, das geschehen ist? Dasselbe, was wieder geschehen wird. Es gibt nichts Neues unter der Sonne.", wiki: "Kohelet"},
+            {fr: "Galater 6,7", de: "Irrt euch nicht; Gott lässt sich nicht spotten! Denn was der Mensch sät, das wird er auch ernten.", wiki: "Brief_des_Paulus_an_die_Galater"},
+            {fr: "Sprüche 16,9", de: "Des Menschen Herz plant seinen Weg, aber der Herr lenkt seinen Schritt.", wiki: "Buch_der_Spr%C3%BCche"},
+            {fr: "1. Johannes 4,18", de: "Furcht ist nicht in der Liebe, sondern die vollkommene Liebe treibt die Furcht aus.", wiki: "1._Johannesbrief"},
+            {fr: "Hebräer 11,1", de: "Es ist aber der Glaube eine feste Zuversicht auf das, was man hofft, und ein Nichtzweifeln an dem, was man nicht sieht.", wiki: "Brief_an_die_Hebr%C3%A4er"},
+            {fr: "Psalm 119,105", de: "Dein Wort ist meines Fußes Leuchte und ein Licht auf meinem Pfad.", wiki: "Buch_der_Psalmen"},
+            {fr: "Hiob 19,25", de: "Aber ich weiß, dass mein Erlöser lebt; und als der Letzte wird er über dem Staube aufstehen.", wiki: "Hiob"},
+            {fr: "2. Timotheus 1,7", de: "Denn Gott hat uns nicht einen Geist der Furchtsamkeit gegeben, sondern der Kraft und der Liebe und der Besonnenheit.", wiki: "2._Brief_des_Paulus_an_Timotheus"},
+            {fr: "Prediger 3,11", de: "Er hat alles schön gemacht zu seiner Zeit, auch hat er die Ewigkeit in ihr Herz gelegt.", wiki: "Kohelet"},
+            {fr: "Sprüche 3,5", de: "Vertraue auf den Herrn mit deinem ganzen Herzen, und verlass dich nicht auf deinen Verstand.", wiki: "Buch_der_Spr%C3%BCche"},
+            {fr: "Jakobus 1,19", de: "Ein jeder Mensch sei schnell zum Hören, langsam zum Reden, langsam zum Zorn.", wiki: "Brief_des_Jakobus"}
+        ]
+    };
+
+    let currentCat = 'welcome';
+    let index = 0;
+
+    function setCategory(cat) {
+        currentCat = cat;
+        index = 0;
+        
+        document.querySelectorAll('.bible-btn, .philosophie-btn').forEach(btn => btn.classList.remove('active'));
+        
+        const activeBtn = document.getElementById(`btn-${cat}`);
+        if(activeBtn) activeBtn.classList.add('active');
+        
+        updateCard(true);
+    }
+
+    function updateCard(triggerSpeech = false) {
+        const item = data[currentCat][index];
+        document.getElementById('phrase-fr').innerText = item.fr;
+        document.getElementById('phrase-de').innerText = item.de;
+        
+        if (currentCat === 'welcome') {
+            document.getElementById('counter').innerText = "0 / 0";
+        } else {
+            document.getElementById('counter').innerText = `${index + 1} / ${data[currentCat].length}`;
+        }
+        
+        const exactTerm = item.wiki || "Bibel";
+        document.getElementById('wiki-target').href = `https://de.wikipedia.org/wiki/${exactTerm}`;
+
+        if (triggerSpeech && currentCat !== 'welcome') {
+            speak();
+        }
+    }
+
+    function nextCard() {
+        if (currentCat === 'welcome') return;
+        index = (index + 1) % data[currentCat].length;
+        updateCard(true);
+    }
+
+    function prevCard() {
+        if (currentCat === 'welcome') return;
+        index = (index - 1 + data[currentCat].length) % data[currentCat].length;
+        updateCard(true);
+    }
+
+    function speak() {
+        const titleText = document.getElementById('phrase-fr').innerText;
+        const bodyText = document.getElementById('phrase-de').innerText;
+        
+        if (!window.speechSynthesis) return;
+
+        window.speechSynthesis.cancel();
+        
+        const fullText = `${titleText}. ${bodyText}`;
+        const msg = new SpeechSynthesisUtterance(fullText);
+        
+        const voices = window.speechSynthesis.getVoices();
+        const deVoice = voices.find(v => v.lang.startsWith('de'));
+        if (deVoice) {
+            msg.voice = deVoice;
+        }
+        
+        msg.lang = 'de-DE';
+        msg.rate = 0.88;
+        msg.pitch = 1.0;
+        
+        setTimeout(() => {
+            window.speechSynthesis.speak(msg);
+        }, 60);
+    }
+
+    function openOverlay(id) {
+        document.getElementById(id).style.display = 'flex';
+    }
+
+    function closeOverlay(id) {
+        document.getElementById(id).style.display = 'none';
+    }
+
+    if (window.speechSynthesis.onvoiceschanged !== undefined) {
+        window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    }
+
+    window.onload = () => updateCard(false);
+</script>
+
+</body>
+</html>
